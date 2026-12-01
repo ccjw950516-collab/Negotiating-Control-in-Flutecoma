@@ -1,0 +1,29 @@
+% Existing official NIME template v2026.02.22; verify against 2027 release.
+\documentclass[sigconf,anonymous,review]{nimeart}
+\usepackage{xurl}
+\usepackage{tabularx}
+\setcopyright{none}
+\copyrightyear{2027}
+\acmYear{2027}
+\acmDOI{}
+\acmISBN{}
+\acmConference[NIME '27]{International Conference on New Interfaces for Musical Expression}{June 21--25, 2027}{Paris, France}
+\settopmatter{printacmref=false}
+\begin{document}
+\title[Negotiating Control in Flutecoma]{Negotiating Control: Designing Constrained Uncertainty in Flutecoma}
+\author{Jingwen Zhang}
+\author{Yuan Feng}
+% Author names from supplied DOCX; affiliations were not supplied.
+\begin{abstract}
+Flutecoma is a machine-learning-mediated musical instrument that combines gestural regression, bounded random processing, and recorded-gesture replay with breath, whistling, cat purring, and flute-derived sound material. This paper asks how different forms of constrained uncertainty shape expressive control and improvisational interaction when sonic change cannot be specified entirely through the performer's immediate movement. Drawing on the instrument's documented research-through-design process, we differentiate interpolative uncertainty in a sparse, performer-trained multilayer-perceptron mapping; stochastic uncertainty in bounded DSP modulation; and mnemonic uncertainty in the return of timed gesture trajectories. The design history suggests a consequential distinction between nonlinear gesture mapping and system behavior that continues during performer inactivity. We articulate this distinction through the technical architecture and a structured first-person performance-inquiry protocol that compares direct and learned mappings, random variation off and on, and live gesture against replay. The protocol specifies reproducible conditions, synchronized traces, audio documentation, and reflective analysis without recruiting external performers. As these new comparisons have not yet been conducted, the paper reports design insights and analytical propositions rather than empirical outcomes. The contribution is a situated framework for studying how musical control can be negotiated across mapping, initiative, and time.
+\end{abstract}
+\keywords{New Interfaces for Musical Expression; research-through-design; gesture-to-sound mapping; interactive machine learning; performer agency; constrained uncertainty; improvisation}
+\maketitle
+\input{content}
+% TODO: Add an author-confirmed Ethical Standards section before references.
+% See README.md; no ethics approvals or funding claims have been invented.
+% Preserve original uncited reference 18; remove if not needed.
+\nocite{ref18}
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+\end{document}

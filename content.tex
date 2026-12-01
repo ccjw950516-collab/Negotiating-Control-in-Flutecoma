@@ -1,0 +1,186 @@
+\section{Introduction}
+
+Digital musical instruments (DMIs) can translate small bodily movements into expansive sonic changes. This capacity creates a familiar tension: a tightly specified gesture-to-sound mapping may be intelligible yet leave little room for surprise, whereas an unstable mapping may yield unexpected sound at the cost of a performer's ability to act deliberately. The tension becomes more intricate when an instrument learns mappings from examples, changes parameters independently of immediate input, or reactivates a previously recorded gesture. In these cases, control is not exhausted by the question of which gesture produces which sound. It also concerns when a consequence becomes audible, what remains predictable, and whether the performer can choose when to intervene or listen.
+
+This paper examines that problem through Flutecoma, an interactive performance system developed in Max/MSP with the Fluid Corpus Manipulation (FluCoMa) toolkit \cite{ref14}. Flutecoma combines Wacom-based two-dimensional gesture, a performer-trained multilayer perceptron (MLP) regressor, live breath and whistling, recordings of cat purring and shakuhachi/flute timbres, harmonic--percussive separation, three audio-processing tracks, bounded random parameter variation, and gesture memory. These are not independent embellishments. Together, they provide different ways for the relationship between movement and sound to become partially determined without being fully prescribed.
+
+The guiding question is: How do different forms of constrained uncertainty shape expressive control and improvisational interaction in a machine-learning-mediated musical instrument? Here, constrained uncertainty means variation whose precise outcome or timing is not fully specified by the current gesture, but whose possibilities remain bounded by choices made in designing or preparing the instrument. We distinguish three mechanisms: interpolative uncertainty, produced by regressing between a sparse set of performer-supplied examples; stochastic uncertainty, produced by independently evolving DSP values within explicit bounds; and mnemonic uncertainty, produced when recorded movements return as timed control trajectories. The phrase negotiating control names a design and performance problem, not a claim that the software possesses intentions equivalent to those of a human improviser.
+
+The paper adopts a research-through-design perspective groun-ded in the system's documented development and the first-person position of its designer--performer. It distinguishes observations already present in the project's design record from a structured performance-comparison protocol proposed for the next research phase. No recruited-participant study, validated agency scale, or new comparative result is reported here. The present contributions are (1) a mechanism-level account of constrained uncertainty in a playable ML-mediated instrument; (2) a design rationale explaining why nonlinear complexity and behavior during performer inactivity are different interaction properties; and (3) a transparent first-person inquiry protocol for examining control, system initiative, and temporal displacement without generalizing from one performer's experience to all performers.
+
+\section{Related Work and Conceptual Framework}
+
+\subsection{Instrumental control, gesture, and interactive learning}
+
+Wessel and Wright describe intimate musical control as an important concern in computer-based instruments \cite{ref1}. A gestural interface is therefore more than an input device: it establishes the scale, timing, and feedback through which musical intention becomes actionable. Van Nort's account of instrumental listening likewise treats sonic gesture as a design principle, connecting musical action with transformations between gesture and texture \cite{ref2}. In Flutecoma, these perspectives matter because the performer simultaneously manipulates a tablet, listens to transformed breath and prerecorded sources, and decides when not to act.
+
+Interactive machine learning introduces a further design choice. Fiebrink, Trueman, and Cook demonstrate that performers can train mappings on the fly rather than accept a fully fixed control vocabulary \cite{ref13}; Fiebrink and Caramiaux discuss learning algorithms as creative musical tools \cite{ref16}. FluCoMa provides tools for embedding data analysis and learning within music-making environments \cite{ref14}, while work on data-driven musical interfaces offers examples of reusing and navigating sound collections through computational mediation \cite{ref5}, \cite{ref6}. These sources motivate the use of a small, locally trained mapping in Flutecoma, rather than treating machine learning as an autonomous generator of finished musical content.
+
+\subsection{Agency as a situated relation}
+
+Accounts of listening-based improvisation and co-creative systems complicate a simple division between human command and machine response \cite{ref3}, \cite{ref7}, \cite{ref8}. Van Nort examines emergent human/machine agency in interactive performance \cite{ref9}; related works on gestural agents, soundpainting coordination, and electroacoustic co-creation locate agency in situated forms of participation and adjustment \cite{ref10,ref11,ref12}. This literature is relevant to Flutecoma, but its use requires care: an algorithm that generates values is not necessarily an independent musical partner, and an author's impression of agency is not equivalent to evidence that every performer will experience the system that way.
+
+We consequently use system initiative for the observable fact that parameter states or recorded trajectories can continue to evolve without contemporaneous hand movement. We reserve experienced agency for the performer's situated interpretation of those events. The distinction makes it possible to describe machine behavior precisely while leaving questions of musical agency open to reflective analysis rather than treating them as proven properties of the software.
+
+\subsection{Uncertainty, withdrawal, and delayed listening}
+
+Gaver, Beaver, and Benford frame ambiguity as a design resource rather than necessarily a flaw \cite{ref4}. Flutecoma extends this sensibility to a narrower musical concern: the performer can establish a space of possible sound changes without dictating every event within it. This is constrained rather than arbitrary uncertainty because the training examples, stochastic ranges, stored trajectories, sound corpus, and mix controls each delimit the result.
+
+The project's earlier artistic concept of sonic withdrawal remains important, but it is not interchangeable with constrained uncertainty. Withdrawal refers here to thinning, withholding, freezing, filtering, or delaying sonic material as an intentional compositional action. The performer can remove live input or hold a recorded fragment; the processing system can suppress spectral regions or postpone the audibility of a parameter change. These are materially different operations, unified by their influence on what remains available to hear. Withdrawal describes the aesthetic stakes of selective absence, whereas constrained uncertainty names the three implementable mechanisms analyzed in this paper. Dourish's account of embodied interaction provides a broader context for understanding how these decisions are enacted over time rather than issued as detached commands \cite{ref17}.
+
+\section{Flutecoma: Instrument and Design Context}
+
+\subsection{Sound materials and interaction architecture}
+
+Flutecoma juxtaposes breath and whistling captured during performance with prerecorded cat purring and shakuhachi/flute timbres. This source selection is an artistic decision rather than a technical requirement. Trained flute breath, untrained whistling, and the continuous, non-instrumental purr establish contrasting kinds of sonic presence. The performer determines which material enters the processing chain and can alternate between live capture, stored sources, and frozen fragments. The system then processes these sources without assigning them human or nonhuman status as semantic categories.
+
+The interface is organized around three interacting activities: choosing or recording audio, navigating a gestural parameter space, and mixing processed outputs. A Wacom tablet sends X/Y values; saved positions pair those values with desired DSP settings. Live audio may be captured with record\textasciitilde{}, and buffered materials are accessed through buffer\textasciitilde{}. A waveform provides visual reference while the performer switches sources and controls the recording/freeze state. Figure~\ref{fig:1} shows the integrated Max/MSP interface, and Figure~\ref{fig:2} details the input and gesture-training region.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/figure1.png}
+\caption{Flutecoma's integrated Max/MSP interface: source capture, gesture control, learned parameters, and audio processing.}
+\Description{Flutecoma's integrated Max/MSP interface: source capture, gesture control, learned parameters, and audio processing.}
+\label{fig:1}
+\end{figure*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/figure2.png}
+\caption{Source selection and gesture-training controls in the Flutecoma performance interface.}
+\Description{Source selection and gesture-training controls in the Flutecoma performance interface.}
+\label{fig:2}
+\end{figure}
+
+\subsection{Learning and audio processing}
+
+The gesture-to-parameter mapping is implemented with fluid.mlp-regressor\textasciitilde{}, which receives a two-dimensional input and predicts five output parameters. The documented patch uses three hidden layers, sigmoid activation, a batch size of 1, a maximum of 10,000 training iterations, and a learning rate of 0.1. In preparation, the designer--performer records a small set of gesture/parameter examples (typically three to five) into paired FluCoMa datasets, fits the regressor, and recalls saved training configurations as needed. The workflow uses objects and messages such as fluid.dataset\textasciitilde{}, addpoint, fit, and predictpoint; the mapping process is visible in Figure~\ref{fig:3}. These configuration details describe the existing implementation and are not claims about model accuracy or optimal hyperparameters.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/figure3.png}
+\caption{FluCoMa mapping patch: recorded XY input, paired datasets, model fitting, and five-parameter prediction.}
+\Description{FluCoMa mapping patch: recorded XY input, paired datasets, model fitting, and five-parameter prediction.}
+\label{fig:3}
+\end{figure*}
+
+For timbral transformation, fluid.hpss\textasciitilde{} separates incoming sound into harmonic, percussive, and residual components using median filtering \cite{ref15}. The documented configuration uses harmonic and percussive filter sizes of 17 and 31, respectively, with maximum sizes of 51, together with delay\textasciitilde{} 44100 16384 objects used for alignment with the original route. Three parallel processing paths provide contrasting treatments. The Original track retains recognizability while applying delay, reverb, and some pitch regularization. The Musical track emphasizes the harmonic component through delay, reverb, filtering (mc.lores\textasciitilde{}), and retune\textasciitilde{}. The Experimental track uses resonant processing (mc.reson\textasciitilde{}), filtering, and bounded randomized DSP controls. Their balances remain manually adjustable through three live.gain\textasciitilde{} faders, with output limiting before ezdac\textasciitilde{} (Figure~\ref{fig:4}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/figure4.png}
+\caption{Manual gain controls for the Original, Musical, and Experimental processing tracks.}
+\Description{Manual gain controls for the Original, Musical, and Experimental processing tracks.}
+\label{fig:4}
+\end{figure}
+
+The division between micro-level parameter variation and directly accessible mixing controls is important. Even where the regressor or random routines complicate the exact acoustic outcome, the performer retains broader decisions about source selection, route balance, and whether a control mode is active. In this sense, constrained uncertainty does not remove performer control; it redistributes it across different levels and timescales of the instrument.
+
+\subsection{A consequential design transition}
+
+The development archive records a migration from Wekinator \cite{ref13}, tested for continuous regression, classification, and dynamic-time-warping gesture recognition, to a FluCoMa implementation embedded within Max/MSP. The original account describes discrete classification as too abrupt for continuous breath-oriented playing and time-dependent gesture recognition as unreliable in the tested setup. Continuous regression was retained for smooth multi-parameter control. Embedding the model in Max also made it more convenient to adjust mappings and processing together and to recall saved configurations. These are retrospective observations from this project, not controlled benchmarks comparing toolkits.
+
+A more consequential iteration concerned the distinction between complex mapping and behavior that continues in a performer's pause. An early gesture-to-parameter version could produce intricate, difficult-to-predict responses, but its state was still driven by the current gesture. This motivated the later addition of bounded random parameter changes and gesture replay, which create events that may unfold without new movement. The distinction is the paper's main design starting point: nonlinear unpredictability and temporal independence are not the same property. The following section makes the three resulting mechanisms explicit.
+
+\section{Designing Constrained Uncertainty}
+
+\subsection{Interpolative uncertainty: learning a bounded gestural space}
+
+In the interpolation mechanism, a small number of performer-chosen XY positions are paired with multi-parameter DSP states. The MLP estimates outputs elsewhere in the space. Because not every coordinate is explicitly authored, movement between examples can yield parameter combinations that were not manually assigned. The bounds here are practical and relational: the sampled examples, chosen parameter domains, and audio-processing chain define the region of musically relevant possibility. Neural regression should not, however, be mistaken for a guarantee that every interpolated output stays within the extrema of its training examples; actual output ranges need to be inspected or constrained in the patch.
+
+This mechanism changes the granularity of control. Instead of independently adjusting five effects in real time, the performer navigates a two-dimensional surface that coordinates them. A gesture can therefore be intentional in direction and timing while remaining uncertain in its exact acoustic consequences. Importantly, this mechanism alone need not give the system any initiative when input stops: when the model receives the same stationary coordinates under otherwise fixed conditions, its prediction is not a self-starting musical action. The distinction will be tested by comparing the trained mapping against a deterministic direct-map baseline using the same input domain and comparable DSP ranges.
+
+\subsection{Stochastic uncertainty: change beyond immediate movement}
+
+A second mechanism acts in the Experimental processing track, where random objects vary selected parameters within predefined ranges. Unlike an MLP mapping whose outputs depend on a current coordinate, such variation may continue while the hand is still, provided the relevant random routine remains enabled. The performer determines the permissible limits and can disable or rebalance the effect, but does not select each subsequent state. The mechanism therefore separates setting the terms of a response from initiating each individual response.
+
+The value of this distinction is musical as well as computational. While remaining within an authored parameter range, the sonic texture may shift in ways that invite the performer to wait, change source, or alter the overall mix rather than make another fine-grained gesture. However, merely showing that the software changes values does not establish that the performer experiences it as an autonomous collaborator. That interpretive question requires attention to the designer--performer's listening and decisions during actual playing.
+
+\subsection{Mnemonic uncertainty: gesture as a returning event}
+
+The third mechanism uses mtr 2 @loop 1 to record a timed XY trajectory and replay it. A gesture that previously required continuous bodily movement can return later as control data while the performer attends to the sonic material or acts elsewhere. When replayed at the recorded rate, the trajectory retains an authored history, but its timing within a new performance context can generate a different relation to the current sound. The existing project also describes the possibility of perturbing stored coordinates. Such perturbation, when enabled, adds variation to replay; it should not be described as an evolving learned memory or autonomous optimization process.
+
+Mnemonic uncertainty consequently differs from both interpolation and randomness. Its source is not an unfilled portion of the training space or a bounded random generator, but the temporal displacement of a previous action. Authorship is neither absent nor transferred wholesale. Instead, an earlier bodily decision becomes material that can be reintroduced, looped, or modified at a later moment. Live performance can alternate between making a gesture and responding to its return.
+
+\subsection{What the mechanisms share---and where they differ}
+
+All three mechanisms preserve some designer-defined constraint while loosening immediate point-by-point command. They operate on different dimensions, however: interpolation redistributes specificity across a mapping space; stochastic modulation redistributes event initiation; and replay redistributes control through time. They should therefore not be collapsed into a single scale running from more to less random. An instrument could be highly nonlinear without autonomous parameter updates, or entirely deterministic at the mapping level while returning a previously recorded gesture. This distinction structures both the comparative inquiry and the discussion of agency below.
+
+\section{Methodology: Research-through-Design and First-Person Performance Inquiry}
+
+\subsection{Research position and evidential status}
+
+The study is positioned as research-through-design: design choices, technical iterations, performance practices, and their consequences are treated as material through which a question about musical interaction can be investigated. The author occupies the dual role of designer and performer. That position provides close access to intended mapping behavior, revisions, and situated experience, but it also risks confirmation bias and limits claims about other performers. For this reason, the paper separates two evidence stages. The existing design record supports a retrospective account of system changes and the rationale for adding each mechanism. The structured comparison below is a prospective research protocol; its recordings, logs, and reflective entries have not yet been collected or analyzed for this manuscript.
+
+This distinction is essential. The observations reported from development cannot be retroactively presented as if they arose from randomized conditions, synchronized measurements, or an independent evaluation. Conversely, the proposed comparisons are specified so that subsequent work can move beyond unstructured reflection without requiring external performers. No survey instrument, interview study, or recruited sample is planned as part of this first-person design inquiry.
+
+\subsection{Comparison design}
+
+Three paired comparisons are proposed, each isolating one mechanism while holding the others as constant as the patch allows. Condition A examines interpolation by comparing a direct XY-to-five-parameter mapping with a fitted fluid.mlpregressor\textasciitilde{} mapping. The baseline must be explicitly saved, scaled to comparable output ranges, and tested using the same XY trajectories; otherwise differences could reflect parameter calibration rather than learned mapping. Condition B examines stochastic variation with the random routine disabled and enabled while retaining the same model, sound source, routing, and initial gain settings. Condition C examines mnemonic uncertainty by comparing live XY gestures with replay of those same recorded XY trajectories, initially without optional perturbation. Perturbed replay can be examined separately, not silently folded into the live/replay comparison.
+
+The current instrument can run and the performer can switch gesture mappings, disable stochastic variation, and control replay independently. This makes these comparisons practically feasible, although the precise state of each switch and its routing must still be checked and documented before data collection. The design does not assume that the three mechanisms are equivalent in magnitude or that all combinations form a meaningful factorial experiment. It begins with mechanism-specific contrasts and reserves combined modes for later exploratory playing.
+
+\begin{table*}[t]
+\caption{Proposed mechanism-specific contrasts; no comparative trials are reported in the present draft.}
+\label{tab:contrasts}\centering
+\begin{tabularx}{\textwidth}{@{}p{0.17\textwidth}p{0.29\textwidth}X@{}}\toprule
+\textbf{Comparison} & \textbf{Paired conditions} & \textbf{Controls / interpretation} \\
+\midrule
+A · Interpolation & Saved direct XY mapping / saved MLP mapping & Same XY trajectories, parameter ranges, audio source; examine predictability and output trajectories. \\
+B · Stochastic & Bounded random variation OFF / ON & Same trained mapping and source; examine changes during stable or absent movement. \\
+C · Mnemonic & Live XY gesture / replay of matched recorded XY & Disable optional perturbation initially; examine temporal displacement and performer attention. \\
+\bottomrule\end{tabularx}\end{table*}
+
+\subsection{Proposed performance sessions}
+
+A pilot session will first check repeatability: saved models load consistently; the direct-map baseline addresses the same five output parameters; random modulation truly ceases when disabled; replay produces the intended XY stream; and recording does not interfere with audio performance. Source material and output balance should be fixed for the paired tests wherever this does not defeat the mechanism being examined. The comparison can use a reference trajectory that is played once live and then supplied identically as data, followed by short open-ended improvisations in each condition. This pairing helps separate input differences from system differences, while the improvisations address decisions that cannot be reduced to matching a waveform.
+
+For a manageable first-person protocol, each comparison can begin with a familiarization pass and three documented short performance takes per condition, with condition order alternated across takes where possible. These numbers are a proposed working procedure rather than completed data or an argument for statistical power. After each take, the performer should write a brief time-stamped memo before listening back to the recording, identifying specific moments of intentional change, surprise, waiting, intervention, or withdrawal. A later listening pass can annotate the same moments while viewing the synchronized XY and parameter streams.
+
+\subsection{Documentation and analysis}
+
+The proposed record comprises the raw X/Y trace, the five target/actual DSP parameter streams where accessible, mapping-mode and random-mode states, replay start/stop events, selected audio source and track-gain states, stereo audio, and optional screen or performance capture. Files should share a session identifier, condition label, and time reference. Where an event cannot currently be logged, the limitation should be recorded explicitly rather than replaced with inferred data. A saved Max patch version, training dataset or model JSON, sound-source manifest, and DSP configuration accompany the take to support interpretation and partial reproducibility.
+
+Analysis proceeds in two linked passes. First, trace-based inspection asks where audible or parametric change occurs relative to live movement, random-control events, and replay; whether movement produces comparable trajectories under direct and learned maps; and where effects overlap. Second, a reflective analysis asks how the performer interpreted those same moments: whether a gesture was intended as a command, an invitation, a correction, or a decision to wait; whether an unprompted variation affected the next action; and how delayed or remembered control altered listening. The comparison is qualitative and within one design case. The recordings may support descriptive measures of timing, parameter range, and movement--sound correspondence, but none of these should be equated automatically with musical expressivity or perceived machine agency.
+
+\subsection{Reflexivity, ethics, and limitations of the method}
+
+Because the inquiry is conducted by the instrument's designer--performer, expectations and familiarity are part of the situation, not removable noise. The project should record failed or uninteresting takes alongside compelling episodes, preserve original logs, and distinguish contemporaneous session notes from later interpretations. The self-study does not require treating a fictional external participant as a source of evidence. Any future expansion to other performers would be a separate study with the appropriate consent and institutional ethics assessment. The analysis can support situated design claims but cannot establish population-level effects, validated changes in perceived agency, or the superiority of one interface for other musicians.
+
+\section{Design Insights and Comparative Analysis Framework}
+
+\subsection{What the development record already shows}
+
+Three insights can be derived cautiously from the existing development narrative. First, the move from classification and gesture-shape recognition toward continuous regression was driven by the desire for smooth, multivariate control appropriate to breath-based material. This is an account of a particular instrument-making process, not evidence that regression is generally more expressive than other techniques. Second, the early system revealed a limitation of mapping complexity: a nonlinear response could surprise the performer while still depending entirely on contemporaneous movement. Third, the addition of bounded stochastic modulation and gesture replay created ways for the patch to change sound or parameter states during a pause in hand movement. Those mechanisms altered the possible distribution of action over time, even though their effect on musical experience has not yet been comparatively established.
+
+The development record also documents a performance strategy termed listening forward. Parameter smoothing and time-based effects may separate a gesture from the full emergence of its audible consequence. The performer must sometimes commit to a new move while the current sound is still developing from an earlier one. This is a situated observation about this instrument's performance practice; the proposed comparison is needed to understand more precisely which delays and modes produce it and how it affects improvisational decision-making.
+
+\subsection{Negotiating predictability: interpolation}
+
+The first prospective analysis will compare identical XY inputs under a direct mapping and a learned mapping. The key question is not whether the MLP always produces more sonic change. It is whether the learned surface creates combinations, transitions, or discontinuities that change how the designer--performer navigates sound. Evidence would include overlaying parameter traces for matched gestures, inspecting audible differences, and linking moments of exploration or correction to session notes. A finding that the learned mapping is difficult to anticipate would remain different from a finding that the system acts on its own; this is the central distinction that the original design process surfaced.
+
+\subsection{Negotiating initiative: stochastic variation}
+
+The second prospective analysis will examine moments where sound or parameters change despite a stable input gesture. Logs can establish whether bounded random variation occurred; audio can establish whether it was audible; first-person notes can establish how the event figured in the performer's decision to play, pause, mute, or shift sources. No one trace alone is sufficient. In particular, interpreting a change as the machine 'taking the lead' is a reflective description of performance, not direct evidence of machine intention. The relevant design question is whether authored boundaries allow a musically workable space for non-immediate response.
+
+\subsection{Negotiating temporal control: replay}
+
+The third prospective analysis will compare the live execution of a gesture with its stored return. Matched XY data make it possible to inspect whether differences arise from timing of interaction, concurrent sound materials, or other DSP states rather than movement alone. More open performance takes will examine a different question: what new actions become possible when the performer no longer needs to draw the trajectory continuously? Replay may permit source curation, listening, or macro-level mixing while an earlier gesture continues; it may also feel restrictive or repetitive. Both outcomes should be documented rather than assuming replay necessarily increases agency.
+
+These three subsections define analytical questions, not empirical findings from completed comparative sessions. Their purpose is to make clear what evidence would confirm, complicate, or contradict the existing design interpretation. A final submission should replace this prospective framing with time-stamped excerpts, audio references, and trace-supported observations once the study has been conducted.
+
+\section{Discussion: From Direct Control to Negotiation}
+
+Flutecoma suggests that expressive control in an ML-mediated instrument is better described in layers than as an absolute quantity. At one layer, the performer selects sounds, examples, processing structures, stochastic boundaries, and mixing levels. At another, immediate XY movement navigates a learned parameter surface. At a third, random modulation and stored gestures can continue to influence the audible result without corresponding live movement. These layers explain how an instrument can remain designed and bounded while still producing moments that the performer did not explicitly trigger one by one.
+
+The three mechanisms also clarify why uncertainty should not be treated as a single aesthetic virtue. Interpolation introduces uncertainty about the exact relationship between location and response. Stochastic variation introduces uncertainty about event initiation and parameter evolution. Gesture replay introduces uncertainty about how earlier action will meet later material. A designer can combine these mechanisms, but their affordances and risks differ. An intricate learned mapping may make intentional control harder without creating useful initiative; too much random motion may obscure the link between a performer's decisions and the sonic result; replay may create productive temporal distance or collapse into a fixed background loop.
+
+From this case emerge three provisional design considerations. First, distinguish mapping complexity from behavior during inactivity when describing or evaluating musical agency. Second, couple local uncertainty with reliable macro-level controls: the possibility to choose source, stop a process, and rebalance tracks can make unstable micro-level interactions more playable. Third, treat musical time as part of the interface: memory, smoothing, delay, and replay alter when a prior gesture remains operative and what the performer can attend to next. These are design propositions grounded in Flutecoma's architecture and retrospective observations, not generalized guidelines demonstrated across many instruments.
+
+Sonic withdrawal and listening forward sharpen this interpretation. A performer may negotiate control by withholding live sound, freezing a fragment, or choosing not to touch the tablet while another process unfolds. The system, in turn, may filter, delay, or continue transforming a constrained sonic stream. Such moments do not establish machine subjectivity. They do demonstrate why the sense of interaction may depend as much on what is delayed or withheld as on what is instantly returned. For a research-through-design paper, the analytical challenge is to show these relationships in documented performance episodes rather than relying only on an evocative description of co-creativity.
+
+\section{Limitations and Conclusion}
+
+This is an instrument-specific research-through-design account with a first-person comparative protocol, not a completed controlled performance evaluation. The system description and development reflections are grounded in the available Flutecoma manuscript and patch documentation, but new synchronized trials, audio annotations, and reflective logs are still required for the proposed comparison. Its three categories of constrained uncertainty are analytic design distinctions, not empirically validated predictors of expressivity, perceived agency, or musical quality. Because the author designed the instrument, familiarity with its intended behavior may influence both performance choices and interpretation. Technical comparisons also need to control gain, source selection, saved model state, and mapping range before differences are attributed to an individual mechanism.
+
+Within these limits, Flutecoma demonstrates a concrete way to pose a NIME research question about negotiated musical control. The instrument combines a learned gestural surface, independently bounded parameter variation, and the return of recorded movements within an environment of breath, purring, flute timbres, and processed sonic withdrawal. The central design insight is that unpredictability in a learned mapping should be distinguished from processes that continue in the absence of new performer action. A structured first-person inquiry can now test how that distinction becomes audible and consequential in actual improvisation. The next research contribution will depend not on adding stronger claims to the prose, but on producing traceable comparisons between the three mechanisms and the decisions through which the performer engages them.
