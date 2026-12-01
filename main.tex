@@ -20,8 +20,24 @@ Flutecoma is a machine-learning-mediated musical instrument that combines gestur
 \keywords{New Interfaces for Musical Expression; research-through-design; gesture-to-sound mapping; interactive machine learning; performer agency; constrained uncertainty; improvisation}
 \maketitle
 \input{content}
-% TODO: Add an author-confirmed Ethical Standards section before references.
-% See README.md; no ethics approvals or funding claims have been invented.
+% Ethical Standards: mandatory for NIME; excluded from the word count.
+% Red bracketed text marks facts the authors still need to confirm or supply.
+% Remove \ethtodo{} and its red text before submission.
+\newcommand{\ethtodo}[1]{\textcolor{red}{[#1]}}
+\section{Ethical Standards}
+
+This research received no specific funding, and the authors declare no financial or non-financial conflicts of interest.
+
+The work involves no human participants other than the authors. The proposed performance sessions are a first-person inquiry carried out by the instrument's designer--performer; no external performers are recruited, and no personal data about other people are collected. Any future extension to other performers would be preceded by informed consent and institutional ethics review (Section~\ref{sec:reflexivity}). \ethtodo{Confirm whether your institution requires review or registration of first-person/self-study research.}
+
+The cat purring material was recorded in the home of one of the authors, from a cat living in that household, during its ordinary routine. The cat was not confined, moved from its habitual setting, or subjected to any procedure for the purpose of recording. \ethtodo{Confirm this description matches how the recording was made.}
+
+\ethtodo{Shakuhachi/flute recordings: state their source, e.g.\ ``recorded by one of the authors'' or the name of the library/website and its license, such as a Creative Commons licence on Freesound.}
+
+Flutecoma runs on commodity hardware (a laptop and a consumer graphics tablet) and requires no custom fabrication. Its learning and analysis components use the free and open-source FluCoMa toolkit, and its regressor is a small network trained on a handful of examples on a laptop, so its computational and energy cost is minimal. The host environment, Max/MSP, is commercial software, which may limit replication by musicians with fewer resources. \ethtodo{If you plan to share the patch, add where and under what license.}
+
+Generative AI (Claude, Anthropic) was used to edit the language of this manuscript, propose structural revisions, and check bibliographic details against published sources. The authors reviewed every change and take full responsibility for the content. \ethtodo{State any other generative AI use, e.g.\ for translation, earlier drafts, coding the Max patch, sound materials or figures; or state that none was used.}
+
 % Preserve original uncited reference 18; remove if not needed.
 \nocite{ref18}
 \bibliographystyle{ACM-Reference-Format}
