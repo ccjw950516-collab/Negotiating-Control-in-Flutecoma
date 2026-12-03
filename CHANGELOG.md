@@ -14,7 +14,7 @@
 - Corrected the title of ref5; completed authors, pages and DOIs for ref3, ref5 and ref6.
 
 **Ethical Standards**
-- Added the section before the references, covering funding, conflicts of interest, human participants, the cat recording, sustainability and AI use. It does not count toward the word limit.
+- Added the section before the references, covering funding, conflicts of interest, human participants, the cat recording, and sustainability. It does not count toward the word limit.
 
 **To do**
 - Compile and check in Overleaf
