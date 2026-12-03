@@ -43,9 +43,9 @@ The interface is organized around three interacting activities: choosing or reco
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{figures/figure1.png}
+\includegraphics[width=0.72\textwidth]{figures/figure1.png}
 \caption{Flutecoma's integrated Max/MSP interface: source capture, gesture control, learned parameters, and audio processing.}
-\Description{Flutecoma's integrated Max/MSP interface: source capture, gesture control, learned parameters, and audio processing.}
+\Description{Screenshot of the full Max/MSP presentation view, arranged as colored panels. Top right: buttons for four flute samples, the cat sound, and original-audio playback. Middle left: toggles for recording or freezing audio, Wacom or mouse input, and input randomization, with a randomization interval of 200. Middle: a square XY pad, five gesture-selection buttons, a reaction-time dial, and buttons to record, play, train, and save gestures and models, above a waveform display. Bottom: three track faders and an audio-input meter; delay mix, delay time, and feedback dials for the Experimental and Musical tracks; harmonic and percussive level sliders; and a five-bar display of the MLP outputs beside nine parameter sliders.}
 \label{fig:1}
 \end{figure*}
 
@@ -53,7 +53,7 @@ The interface is organized around three interacting activities: choosing or reco
 \centering
 \includegraphics[width=\columnwidth]{figures/figure2.png}
 \caption{Source selection and gesture-training controls in the Flutecoma performance interface.}
-\Description{Source selection and gesture-training controls in the Flutecoma performance interface.}
+\Description{Close-up of the upper half of the interface. On the left, toggles labeled Recording/Freeze, Use Wacom, Use Mouse Position, and Input Control Randomization, with a number box set to 200. In the center, an empty square XY pad with a small circular cursor, five numbered gesture-selection buttons, a ReactionTime dial set to 200, and play/stop buttons. On the right, buttons to add input/output pairs, train the model, write and read trained models, and record or clear gestures. Above these sit sample-selection buttons for four flute recordings and a cat sound, and below them a waveform of recorded audio.}
 \label{fig:2}
 \end{figure}
 
@@ -80,9 +80,9 @@ The gesture-to-parameter mapping uses \texttt{fluid.mlpregressor\textasciitilde{
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{figures/figure3.png}
+\includegraphics[width=0.62\textwidth]{figures/figure3.png}
 \caption{FluCoMa mapping patch: recorded XY input, paired datasets, model fitting, and five-parameter prediction.}
-\Description{FluCoMa mapping patch: recorded XY input, paired datasets, model fitting, and five-parameter prediction.}
+\Description{Screenshot of the Max patch behind the mapping. At the top, an XY pad feeds a join and normalization chain into a two-sample buffer. On the right, an Add in/out pair button increments a counter and adds points to two fluid.dataset objects, one for XY positions and one for parameters. A Train Model button sends a fit message to a fluid.mlpregressor object configured with one hidden layer of three units. A radio switch selects between collecting points and predicting. In predict mode, the regressor's output buffer is unpacked into five values, shown as a five-bar slider, scaled by 127, and sent to five named destinations. Buttons read and write trained models as JSON files.}
 \label{fig:3}
 \end{figure*}
 
@@ -92,7 +92,7 @@ For timbral transformation, \texttt{fluid.hpss\textasciitilde{}} separates incom
 \centering
 \includegraphics[width=\columnwidth]{figures/figure4.png}
 \caption{Manual gain controls for the Original, Musical, and Experimental processing tracks.}
-\Description{Manual gain controls for the Original, Musical, and Experimental processing tracks.}
+\Description{Panel titled Audio System with three vertical gain faders labeled Original Audio, Musical Value, and Experimental Value, each at 0 dB, a speaker button for audio output, and a microphone button with a level meter for audio input.}
 \label{fig:4}
 \end{figure}
 
