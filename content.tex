@@ -59,7 +59,24 @@ The interface is organized around three interacting activities: choosing or reco
 
 \subsection{Learning and audio processing}
 
-The gesture-to-parameter mapping uses \texttt{fluid.mlpregressor\textasciitilde{}}, which takes a two-dimensional input and predicts five output parameters. The current patch uses three hidden layers, sigmoid activation, a batch size of 1, a maximum of 10,000 training iterations, and a learning rate of 0.1. Before performing, the designer--performer records a small set of gesture/parameter examples (typically three to five) into paired FluCoMa datasets, fits the regressor, and recalls saved training configurations as needed. The workflow relies on \texttt{fluid.dataset\textasciitilde{}} and the \texttt{addpoint}, \texttt{fit}, and \texttt{predictpoint} messages; Figure~\ref{fig:3} shows the mapping patch. These settings describe the existing implementation; we make no claims about model accuracy or optimal hyperparameters.
+The gesture-to-parameter mapping uses \texttt{fluid.mlpregressor\textasciitilde{}}, which maps the normalized XY position to five output values. The network is deliberately small: a single hidden layer of three units, with sigmoid activation in both the hidden and output layers, trained with a batch size of 1, a learning rate of 0.1, and up to 10,000 iterations. Before performing, the designer--performer records a small set of gesture/parameter examples (typically three to five) into paired FluCoMa datasets, fits the regressor, and saves or recalls trained models as JSON files. The workflow relies on \texttt{fluid.dataset\textasciitilde{}} and the \texttt{addpoint}, \texttt{fit}, and \texttt{predictpoint} messages (Figure~\ref{fig:3}). Each output is scaled to 0--127 and drives one parameter in each of the two processed tracks, so a single gesture moves nine parameters at once (Table~\ref{tab:params}). Every parameter change passes through a linear ramp whose duration is set by a \emph{reaction time} control (200\,ms in the documented configuration). These settings describe the existing implementation; we make no claims about model accuracy or optimal hyperparameters.
+
+\begin{table}[t]
+\caption{The five MLP outputs and the parameters each one drives, as labeled in the interface.}
+\label{tab:params}
+\centering\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Output} & \textbf{Experimental track} & \textbf{Musical track} \\
+\midrule
+1 & Deviate & Detune \\
+2 & Playing speed & Sharpness \\
+3 & Resonate & Low-pass deviate \\
+4 & Low-pass frequency & Low-pass value \\
+5 & Panning & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \begin{figure*}[t]
 \centering
@@ -69,7 +86,7 @@ The gesture-to-parameter mapping uses \texttt{fluid.mlpregressor\textasciitilde{
 \label{fig:3}
 \end{figure*}
 
-For timbral transformation, \texttt{fluid.hpss\textasciitilde{}} separates incoming sound into harmonic, percussive, and residual components using median filtering \cite{ref15}. The harmonic and percussive filter sizes are 17 and 31 (maximum 51), and \texttt{delay\textasciitilde{}~44100~16384} objects are used for alignment with the original route. Three parallel processing tracks provide contrasting treatments. The \emph{Original} track preserves recognizability while applying delay, reverb, and some pitch regularization. The \emph{Musical} track emphasizes the harmonic component through delay, reverb, filtering (\texttt{mc.lores\textasciitilde{}}), and \texttt{retune\textasciitilde{}}. The \emph{Experimental} track uses resonant processing (\texttt{mc.reson\textasciitilde{}}), filtering, and bounded randomized DSP controls. The performer balances the three tracks by hand with \texttt{live.gain\textasciitilde{}} faders, and the output is limited before \texttt{ezdac\textasciitilde{}} (Figure~\ref{fig:4}).
+For timbral transformation, \texttt{fluid.hpss\textasciitilde{}} separates incoming sound into harmonic, percussive, and residual components using median filtering \cite{ref15}. Each stereo channel is separated independently, with harmonic and percussive filter sizes of 17 and 31 (maximum 51), and a \texttt{delay\textasciitilde{}} compensates the unprocessed signal for the latency of \texttt{fluid.hpss\textasciitilde{}}. Three parallel processing tracks provide contrasting treatments. The \emph{Original} track preserves recognizability while applying delay, reverb, and some pitch regularization. The \emph{Musical} track emphasizes the harmonic component through delay, reverb, filtering (\texttt{mc.lores\textasciitilde{}}), and \texttt{retune\textasciitilde{}}. The \emph{Experimental} track runs on 30 multichannel voices and applies resonant processing (\texttt{mc.reson\textasciitilde{}}), filtering, and bounded randomized DSP controls. The performer balances the three tracks by hand with \texttt{live.gain\textasciitilde{}} faders, and the output is limited before \texttt{ezdac\textasciitilde{}} (Figure~\ref{fig:4}).
 
 \begin{figure}[t]
 \centering
